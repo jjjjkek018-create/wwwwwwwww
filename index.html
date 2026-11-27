@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hidden Object Hunt: Do You See...?</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+            background-color: #fff8e7;
+            color: #2c3e50;
+            margin: 0;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+        }
+
+        .legend {
+            background: #ffffff;
+            border: 3px dashed #e67e22;
+            border-radius: 15px;
+            padding: 10px 15px;
+            width: 95%;
+            max-width: 680px;
+            text-align: center;
+            font-size: 1.15rem;
+            margin-bottom: 12px;
+            box-shadow: 4px 4px 0px rgba(230, 126, 34, 0.2);
+            line-height: 1.5;
+        }
+
+        .word-q { color: #2980b9; font-weight: bold; }
+        .word-yes { color: #27ae60; font-weight: bold; }
+        .word-no { color: #e74c3c; font-weight: bold; }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            width: 95%;
+            max-width: 680px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: #d35400;
+        }
+
+        .stars {
+            color: #f1c40f;
+            text-shadow: 1px 1px 0px #d35400;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 5px solid #e67e22;
+            border-radius: 25px;
+            padding: 20px 24px;
+            width: 95%;
+            max-width: 680px;
+            box-shadow: 10px 10px 0px #d35400;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        .question {
+            font-size: 2rem;
+            margin-bottom: 6px;
+            color: #2c3e50;
+            font-weight: bold;
+            line-height: 1.25;
+        }
+
+        .ukr-hint {
+            font-size: 1.15rem;
+            color: #7f8c8d;
+            display: block;
+            margin-top: 4px;
+            margin-bottom: 14px;
+            font-weight: normal;
+        }
+
+        .feedback-banner {
+            min-height: 36px;
+            font-size: 1.35rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            padding: 4px 10px;
+            transition: all 0.2s;
+        }
+
+        .feedback-good {
+            background-color: #d4efdf;
+            color: #1e8449;
+        }
+
+        .feedback-warn {
+            background-color: #fadbd8;
+            color: #c0392b;
+        }
+
+        .chaos-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            background-color: #fef9e7;
+            border: 4px solid #f4d03f;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 18px;
+        }
+
+        .emoji-tile {
+            background-color: #ffffff;
+            border: 3px solid #f9e79f;
+            border-radius: 16px;
+            font-size: 2.8rem;
+            height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.15s, background-color 0.2s, opacity 0.2s;
+            box-shadow: 0px 4px 0px #f7dc6f;
+        }
+
+        .emoji-tile:hover {
+            transform: scale(1.1) !important;
+            border-color: #e67e22;
+            z-index: 2;
+        }
+
+        .found-tile {
+            background-color: #2ecc71 !important;
+            border-color: #27ae60 !important;
+            box-shadow: 0px 0px 16px #2ecc71 !important;
+            transform: scale(1.15) !important;
+            z-index: 3;
+        }
+
+        .wrong-tile {
+            background-color: #fadbd8 !important;
+            border-color: #e74c3c !important;
+            opacity: 0.4;
+            animation: shake 0.35s;
+        }
+
+        .hint-pulse {
+            animation: hintPulse 0.9s infinite;
+            border-color: #f39c12 !important;
+        }
+
+        .no-btn {
+            width: 100%;
+            font-family: inherit;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 16px 20px;
+            border: 4px solid #c0392b;
+            border-radius: 18px;
+            background-color: #e74c3c;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0px 6px 0px #a93226;
+            transition: transform 0.1s, background-color 0.2s;
+        }
+
+        .no-btn:hover {
+            background-color: #cb4335;
+        }
+
+        .no-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0px 2px 0px #a93226;
+        }
+
+        .correct-btn {
+            background-color: #2ecc71 !important;
+            border-color: #27ae60 !important;
+            box-shadow: 0px 6px 0px #1e8449 !important;
+        }
+
+        .wrong-btn {
+            animation: shake 0.4s;
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            75% { transform: translateX(-8px); }
+            100% { transform: translateX(0); }
+        }
+
+        @keyframes hintPulse {
+            0% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0.7); }
+            70% { box-shadow: 0 0 0 12px rgba(243, 156, 18, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0); }
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .pop-in {
+            animation: pop 0.28s ease-out;
+        }
+
+        .result-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .result-screen h2 {
+            font-size: 2.8rem;
+            color: #d35400;
+            margin-bottom: 10px;
+        }
+
+        .restart-btn {
+            font-family: inherit;
+            font-size: 1.7rem;
+            padding: 14px 30px;
+            margin-top: 15px;
+            border: 4px solid #d35400;
+            border-radius: 16px;
+            background-color: #e67e22;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0px 6px 0px #a04000;
+        }
+
+        .restart-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0px 1px 0px #a04000;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="legend">
+        <span class="word-q">👉 👁️ ❓ = Do you see...? (Ти бачиш...?)</span><br>
+        <span class="word-yes">✅ Click it = Yes, I see...</span> &nbsp;|&nbsp;
+        <span class="word-no">❌ Red button = No, I don't see...</span>
+    </div>
+
+    <div class="header">
+        <div id="progress">Round 1 / 10</div>
+        <div class="stars" id="stars-display">⭐ 0</div>
+    </div>
+
+    <div class="card" id="quiz-card">
+        <div class="question" id="question-text"></div>
+        <div class="feedback-banner" id="feedback-banner"></div>
+        <div class="chaos-grid" id="chaos-grid"></div>
+        <button class="no-btn" id="no-btn"></button>
+    </div>
+
+    <div class="card result-screen" id="result-screen">
+        <h2 id="result-title">Awesome!</h2>
+        <div style="font-size: 4rem; margin: 15px 0;">🕵️‍♀️🦄🏆</div>
+        <p id="result-text" style="font-size: 1.45rem;"></p>
+        <button class="restart-btn" onclick="startGame()">Play Again! 🔄</button>
+    </div>
+
+    <script>
+        const questions = [
+            { target: "a unicorn", emoji: "🦄", ukrainian: "(Ти бачиш єдинорога?)", isPresent: true },
+            { target: "a dinosaur", emoji: "🦖", ukrainian: "(Ти бачиш динозавра?)", isPresent: false },
+            { target: "a flower", emoji: "🌻", ukrainian: "(Ти бачиш квітку?)", isPresent: true },
+            { target: "a teddy bear", emoji: "🧸", ukrainian: "(Ти бачиш ведмедика?)", isPresent: false },
+            { target: "a robot", emoji: "🤖", ukrainian: "(Ти бачиш робота?)", isPresent: true },
+            { target: "magic", emoji: "✨", ukrainian: "(Ти бачиш магію?)", isPresent: false },
+            { target: "a princess", emoji: "👸", ukrainian: "(Ти бачиш принцесу?)", isPresent: true },
+            { target: "a butterfly", emoji: "🦋", ukrainian: "(Ти бачиш метелика?)", isPresent: true },
+            { target: "a rainbow", emoji: "🌈", ukrainian: "(Ти бачиш веселку?)", isPresent: false },
+            { target: "a castle", emoji: "🏰", ukrainian: "(Ти бачиш замок?)", isPresent: true }
+        ];
+
+        const extraDecoys = [
+            "🍎", "🐱", "🐶", "🎈", "🍕", "🐸", "🚗", "⭐", "🌙", "🍩",
+            "🦊", "🐝", "🍓", "🐙", "👑", "🚀", "🧁", "🍄", "🐢", "🎸"
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let canClick = true;
+        let madeMistake = false;
+        let shuffledQuestions = [];
+
+        const questionText = document.getElementById('question-text');
+        const feedbackBanner = document.getElementById('feedback-banner');
+        const chaosGrid = document.getElementById('chaos-grid');
+        const noBtn = document.getElementById('no-btn');
+        const progressText = document.getElementById('progress');
+        const starsDisplay = document.getElementById('stars-display');
+        const quizCard = document.getElementById('quiz-card');
+        const resultScreen = document.getElementById('result-screen');
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startGame() {
+            shuffledQuestions = shuffle(questions);
+            currentQuestion = 0;
+            score = 0;
+            quizCard.style.display = 'block';
+            resultScreen.style.display = 'none';
+            quizCard.classList.remove('pop-in');
+            void quizCard.offsetWidth;
+            quizCard.classList.add('pop-in');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            canClick = true;
+            madeMistake = false;
+            const q = shuffledQuestions[currentQuestion];
+
+            progressText.innerText = `Round ${currentQuestion + 1} / ${shuffledQuestions.length}`;
+            starsDisplay.innerText = `⭐ ${score}`;
+
+            questionText.innerHTML = `Do you <span class="word-q">see</span> ${q.target}?<span class="ukr-hint">${q.ukrainian}</span>`;
+
+            feedbackBanner.innerText = "";
+            feedbackBanner.className = "feedback-banner";
+
+            noBtn.className = "no-btn";
+            noBtn.innerText = `❌ No, I don't see ${q.target}!`;
+            noBtn.onclick = () => handleNoClick(q);
+
+            const otherVocab = questions
+                .filter(item => item.emoji !== q.emoji)
+                .map(item => item.emoji);
+            const decoyPool = shuffle([...otherVocab, ...extraDecoys]);
+
+            let gridEmojis = [];
+            if (q.isPresent) {
+                gridEmojis = shuffle([q.emoji, ...decoyPool.slice(0, 15)]);
+            } else {
+                gridEmojis = decoyPool.slice(0, 16);
+            }
+
+            chaosGrid.innerHTML = '';
+            gridEmojis.forEach(emoji => {
+                const tile = document.createElement('div');
+                tile.className = 'emoji-tile pop-in';
+                tile.innerText = emoji;
+
+                const tilt = Math.floor(Math.random() * 19) - 9;
+                tile.style.transform = `rotate(${tilt}deg)`;
+
+                const isTarget = q.isPresent && emoji === q.emoji;
+                tile.dataset.isTarget = isTarget ? "true" : "false";
+
+                tile.onclick = () => handleTileClick(tile, isTarget, q);
+                chaosGrid.appendChild(tile);
+            });
+        }
+
+        function handleTileClick(tile, isTarget, q) {
+            if (!canClick || tile.classList.contains('wrong-tile')) return;
+
+            if (isTarget) {
+                canClick = false;
+                tile.classList.remove('hint-pulse');
+                tile.classList.add('found-tile');
+
+                if (!madeMistake) {
+                    score++;
+                    starsDisplay.innerText = `⭐ ${score}`;
+                }
+
+                feedbackBanner.innerText = `✅ Yes, I see ${q.target}!`;
+                feedbackBanner.className = "feedback-banner feedback-good";
+                playWinSound();
+
+                setTimeout(nextQuestion, 1500);
+            } else {
+                madeMistake = true;
+                tile.classList.add('wrong-tile');
+                feedbackBanner.innerText = `👀 Not that one — keep looking!`;
+                feedbackBanner.className = "feedback-banner feedback-warn";
+                playBuzzSound();
+            }
+        }
+
+        function handleNoClick(q) {
+            if (!canClick) return;
+
+            if (!q.isPresent) {
+                canClick = false;
+                noBtn.classList.add('correct-btn');
+
+                if (!madeMistake) {
+                    score++;
+                    starsDisplay.innerText = `⭐ ${score}`;
+                }
+
+                feedbackBanner.innerText = `✅ No, I don't see ${q.target}!`;
+                feedbackBanner.className = "feedback-banner feedback-good";
+                playWinSound();
+
+                setTimeout(nextQuestion, 1500);
+            } else {
+                madeMistake = true;
+                noBtn.classList.remove('wrong-btn');
+                void noBtn.offsetWidth;
+                noBtn.classList.add('wrong-btn');
+
+                feedbackBanner.innerText = `👀 Look closer! It's hiding in the box!`;
+                feedbackBanner.className = "feedback-banner feedback-warn";
+                playBuzzSound();
+
+                const targetTile = chaosGrid.querySelector('[data-is-target="true"]');
+                if (targetTile) {
+                    targetTile.classList.add('hint-pulse');
+                }
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < shuffledQuestions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizCard.style.display = 'none';
+            resultScreen.style.display = 'block';
+            resultScreen.classList.add('pop-in');
+
+            document.getElementById('result-text').innerText = `You got ${score} out of ${shuffledQuestions.length} on the first try!`;
+
+            if (score === shuffledQuestions.length) {
+                document.getElementById('result-title').innerText = "SUPER DETECTIVE! 👑";
+            } else if (score >= 7) {
+                document.getElementById('result-title').innerText = "Great hunting! 🌟";
+            } else {
+                document.getElementById('result-title').innerText = "Good try! Let's play again! 💪";
+            }
+        }
+
+        function playWinSound() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                const ctx = new AudioContext();
+                [660, 880].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = freq;
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    const start = ctx.currentTime + idx * 0.1;
+                    osc.start(start);
+                    gain.gain.setValueAtTime(0.25, start);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.18);
+                    osc.stop(start + 0.18);
+                });
+            } catch (e) {}
+        }
+
+        function playBuzzSound() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                const ctx = new AudioContext();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.value = 160;
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.25);
+                osc.stop(ctx.currentTime + 0.25);
+            } catch (e) {}
+        }
+
+        startGame();
+    </script>
+</body>
+</html>
